@@ -1,0 +1,80 @@
+/* The page's arrangement. Colours and sizes come from tokens only. */
+@import "./tokens.css";
+
+body {
+  margin: var(--armature-space-zero);
+  background: var(--armature-canvas);
+  color: var(--armature-ink);
+  font-family: var(--armature-font-sans);
+  font-size: var(--armature-text-base);
+  line-height: var(--armature-line-height);
+}
+
+.todo-header,
+.todo-main {
+  box-sizing: border-box;
+  max-width: var(--todo-column);
+  margin-inline: auto;
+  padding: var(--armature-space-4);
+}
+
+.todo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.todo-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--armature-space-2);
+  color: var(--armature-accent);
+  font-weight: var(--armature-weight-emphasis);
+}
+
+.todo-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--armature-space-6);
+  padding-block: var(--armature-space-6) var(--armature-space-8);
+}
+
+/* The column sets the inset, so the heading lines up with the form. */
+.todo-main > .armature-page-heading {
+  padding: var(--armature-space-zero);
+}
+
+.todo-count {
+  margin: var(--armature-space-zero);
+  color: var(--armature-muted);
+}
+
+.todo-list {
+  margin: var(--armature-space-zero);
+  padding: var(--armature-space-zero);
+  list-style: none;
+}
+
+.todo-list > li {
+  display: flex;
+  align-items: center;
+  gap: var(--armature-space-3);
+  padding-block: var(--armature-space-2);
+  border-top: var(--armature-border-width) solid var(--armature-line);
+}
+
+.todo-list > li > .armature-field {
+  flex: 1;
+  min-width: var(--armature-space-zero);
+}
+
+.todo-list .armature-label {
+  flex: 1;
+  font-weight: var(--armature-weight-normal);
+  overflow-wrap: anywhere;
+}
+
+.todo-list > li[data-done] .armature-label {
+  color: var(--armature-muted);
+  text-decoration: line-through;
+}

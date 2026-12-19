@@ -1,0 +1,80 @@
+/*
+ * The app's look, through Armature's tokens: plum on a cool, faintly violet
+ * paper. This is the only stylesheet with literal colours and sizes. It is
+ * unlayered, so it wins over Armature's defaults. `mix tokens.check` proves
+ * every pair the token contract names meets WCAG 2.2 AA.
+ */
+
+/* Larger type than the default, which suits dense tools. Inputs at 1rem also
+   stop iOS from zooming the page when one takes focus. */
+:root {
+  --armature-text-small: 0.875rem;
+  --armature-text-control: 1rem;
+  --armature-text-base: 1rem;
+  --armature-text-page-heading: 2rem;
+  --armature-radius-base: 0.5rem;
+  --armature-radius-panel: 0.75rem;
+  --todo-column: 40rem;
+}
+
+:root,
+[data-armature-theme="light"] {
+  --armature-ink: #2c2231;
+  --armature-muted: #665a6b;
+  --armature-accent: #7a2c5e;
+  --armature-on-accent: #fffbfe;
+  --armature-paper: #fffdff;
+  --armature-canvas: #f4f0f5;
+  --armature-line: #ded6e1;
+  --armature-control-border: #83778a;
+  --armature-input-border: #83778a;
+  --armature-focus: #7a2c5e;
+  --armature-stripe: #faf7fb;
+  --armature-hover: #f3ebf2;
+  --armature-selected: #f2e2ec;
+  --armature-selected-cue: #7a2c5e;
+  --armature-image-backdrop: #f4f0f5;
+  --armature-recessed: #eae4ec;
+}
+
+/* Dark, when the system prefers it and no theme is chosen. */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-armature-theme="light"])) {
+    --armature-ink: #f0e9f2;
+    --armature-muted: #c2b5c7;
+    --armature-accent: #f0a6cf;
+    --armature-on-accent: #2d1023;
+    --armature-paper: #2a222e;
+    --armature-canvas: #1c161f;
+    --armature-line: #47394d;
+    --armature-control-border: #a494ab;
+    --armature-input-border: #a494ab;
+    --armature-focus: #f0a6cf;
+    --armature-stripe: #2f2633;
+    --armature-hover: #382d3d;
+    --armature-selected: #4a2c41;
+    --armature-selected-cue: #f0a6cf;
+    --armature-image-backdrop: #1c161f;
+    --armature-recessed: #151017;
+  }
+}
+
+/* Dark, chosen. Keep it the same as the block above. */
+[data-armature-theme="dark"] {
+  --armature-ink: #f0e9f2;
+  --armature-muted: #c2b5c7;
+  --armature-accent: #f0a6cf;
+  --armature-on-accent: #2d1023;
+  --armature-paper: #2a222e;
+  --armature-canvas: #1c161f;
+  --armature-line: #47394d;
+  --armature-control-border: #a494ab;
+  --armature-input-border: #a494ab;
+  --armature-focus: #f0a6cf;
+  --armature-stripe: #2f2633;
+  --armature-hover: #382d3d;
+  --armature-selected: #4a2c41;
+  --armature-selected-cue: #f0a6cf;
+  --armature-image-backdrop: #1c161f;
+  --armature-recessed: #151017;
+}

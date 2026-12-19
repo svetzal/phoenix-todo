@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <.live_title default="Todo">{assigns[:page_title]}</.live_title>
+    <link rel="icon" type="image/svg+xml" href={~p"/favicon.svg"} />
+    <%!-- In the head, so a remembered theme applies before the page paints. --%>
+    <script src="/armature/armature-theme.js">
+    </script>
+    <link rel="stylesheet" href="/armature/armature.css" />
+    <link rel="stylesheet" href="/armature/armature-fonts.css" />
+    <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
+    <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
+    </script>
+  </head>
+  <body>
+    <%!-- The theme switch stays outside the LiveView: armature-theme.js applies
+         and remembers the choice, and skips any switch inside a LiveView. --%>
+    <header class="todo-header">
+      <span class="todo-brand"><.icon name="circle-check" /> Todo</span>
+      <.theme_switch id="theme" />
+    </header>
+    {@inner_content}
+  </body>
+</html>

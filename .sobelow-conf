@@ -1,0 +1,13 @@
+[
+  verbose: false,
+  private: false,
+  skip: false,
+  router: "lib/todo_web/router.ex",
+  exit: "low",
+  format: "txt",
+  out: nil,
+  threshold: "low",
+  ignore: [],
+  ignore_files: [],
+  version: false
+]
