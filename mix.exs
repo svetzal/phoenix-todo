@@ -14,7 +14,7 @@ defmodule Todo.MixProject do
       listeners: [Phoenix.CodeReloader],
       test_coverage: [
         summary: [threshold: 90],
-        ignore_modules: [~r/^Inspect\./, Todo.DataCase, TodoWeb.ConnCase]
+        ignore_modules: [~r/^Inspect\./, Todo.Release, Todo.DataCase, TodoWeb.ConnCase]
       ],
       dialyzer: [
         plt_local_path: "priv/plts",

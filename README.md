@@ -37,6 +37,16 @@ jq -r '.gates[].command' .hone-gates.json | sh -e
 
 The first Dialyzer run is slow, because it analyses the dependencies.
 
+## Host it on Roost
+
+Each push to `main` runs the tests, then builds a release that
+[Roost](https://roosthosting.ca) can deploy
+(`.github/workflows/roost-release.yml`). The build deploys nothing. You approve
+each deployment in Roost, which supplies the database and the settings.
+
+`mix phx.gen.release --docker` made the `Dockerfile`, `lib/todo/release.ex` and
+`rel/`. Roost uses only the Dockerfile's `builder` stage.
+
 ## Where things are
 
 | Path | What it holds |

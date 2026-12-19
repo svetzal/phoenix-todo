@@ -44,11 +44,18 @@ if config_env() == :prod do
       For example: ecto://USER:PASS@HOST/DATABASE
       """
 
+  # Roost sets DATABASE_SSL and the path of the database's CA certificate.
+  # Postgrex then checks that certificate and the server's name.
+  database_ssl =
+    if System.get_env("DATABASE_SSL") == "true",
+      do: [cacertfile: System.fetch_env!("DATABASE_CA_CERT_PATH")],
+      else: false
+
   maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
 
   config :todo, Todo.Repo,
-    # ssl: true,
     url: database_url,
+    ssl: database_ssl,
     pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
     # For machines with several cores, consider starting multiple pools of `pool_size`
     # pool_count: 4,
