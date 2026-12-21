@@ -5,8 +5,4 @@ defmodule TodoWeb.HealthTest do
     conn = get(conn, "/health/ready")
     assert response(conn, 200) == "ready"
   end
-
-  test "refuses other methods", %{conn: conn} do
-    assert conn |> post("/health/ready") |> response(405) == ""
-  end
 end

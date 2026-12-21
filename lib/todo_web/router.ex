@@ -16,7 +16,7 @@ defmodule TodoWeb.Router do
   end
 
   # Outside the browser pipeline: Roost checks it before it sends traffic.
-  forward "/health/ready", TodoWeb.Health
+  get "/health/ready", TodoWeb.Health, :ready
 
   scope "/", TodoWeb do
     pipe_through :browser
