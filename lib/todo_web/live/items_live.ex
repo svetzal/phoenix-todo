@@ -141,9 +141,12 @@ defmodule TodoWeb.ItemsLive do
       </.page_heading>
 
       <.form for={@form} id="new-item" phx-change="validate" phx-submit="add">
-        <.field field={@form[:title]} label="New item" autocomplete="off">
-          <:trailing><.button type="submit">Add</.button></:trailing>
-        </.field>
+        <.stack>
+          <.field field={@form[:title]} label="New item" autocomplete="off" />
+          <.field field={@form[:note]} label="Note (optional)" autocomplete="off">
+            <:trailing><.button type="submit">Add</.button></:trailing>
+          </.field>
+        </.stack>
       </.form>
 
       <.panel id="items" heading="Items" tabindex="-1">
@@ -165,6 +168,7 @@ defmodule TodoWeb.ItemsLive do
               id={"item-#{item.id}-done"}
               type="checkbox"
               label={item.title}
+              hint={item.note}
               checked={item.done}
               autocomplete="off"
               phx-click={set_done(item, @filter)}

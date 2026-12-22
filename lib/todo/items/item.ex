@@ -1,15 +1,17 @@
 defmodule Todo.Items.Item do
   @moduledoc """
-  One thing to do: a title, and whether it is done.
+  One thing to do: a title, a note if the person wrote one, and whether it is done.
   """
   use Ecto.Schema
   import Ecto.Changeset
 
   @title_max 200
+  @note_max 500
 
   @type t :: %__MODULE__{
           id: integer() | nil,
           title: String.t() | nil,
+          note: String.t() | nil,
           done: boolean(),
           inserted_at: DateTime.t() | nil,
           updated_at: DateTime.t() | nil
@@ -17,25 +19,35 @@ defmodule Todo.Items.Item do
 
   schema "items" do
     field :title, :string
+    field :note, :string
     field :done, :boolean, default: false
 
     timestamps(type: :utc_datetime)
   end
 
   @doc """
-  Validates a title a person typed. Spaces around it are removed. Its length
-  counts codepoints, as the database column does.
+  Validates the title and note a person typed. Spaces around them are removed.
+  Their length counts codepoints, as the database columns do.
   """
-  @spec title_changeset(t(), map()) :: Ecto.Changeset.t()
-  def title_changeset(item, attrs) do
+  @spec changeset(t(), map()) :: Ecto.Changeset.t()
+  def changeset(item, attrs) do
     item
-    |> cast(attrs, [:title])
-    |> update_change(:title, &String.trim/1)
+    |> cast(attrs, [:title, :note])
+    |> update_change(:title, &trim/1)
+    |> update_change(:note, &trim/1)
     |> validate_required([:title], message: "Enter a title for the item.")
     |> validate_length(:title,
       max: @title_max,
       count: :codepoints,
       message: "Keep the title to #{@title_max} characters or fewer."
     )
+    |> validate_length(:note,
+      max: @note_max,
+      count: :codepoints,
+      message: "Keep the note to #{@note_max} characters or fewer."
+    )
   end
+
+  defp trim(nil), do: nil
+  defp trim(text), do: String.trim(text)
 end

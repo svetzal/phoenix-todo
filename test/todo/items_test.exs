@@ -40,6 +40,23 @@ defmodule Todo.ItemsTest do
       assert errors_on(changeset) == %{title: ["Keep the title to 200 characters or fewer."]}
     end
 
+    test "keeps a note without the spaces around it, and needs none" do
+      assert {:ok, %{note: "Two litres"}} =
+               Items.create_item(%{"title" => "Buy milk", "note" => " Two litres "})
+
+      assert {:ok, %{note: nil}} = Items.create_item(%{"title" => "Buy milk", "note" => ""})
+      assert {:ok, %{note: nil}} = Items.create_item(%{"title" => "Buy milk"})
+    end
+
+    test "accepts a note of 500 characters and rejects 501" do
+      longest = String.duplicate("é", 500)
+      attrs = %{"title" => "Buy milk", "note" => longest}
+
+      assert {:ok, %{note: ^longest}} = Items.create_item(attrs)
+      assert {:error, changeset} = Items.create_item(%{attrs | "note" => longest <> "é"})
+      assert errors_on(changeset) == %{note: ["Keep the note to 500 characters or fewer."]}
+    end
+
     test "a new item cannot be created already done" do
       assert {:ok, %{done: false}} = Items.create_item(%{"title" => "Buy milk", "done" => "true"})
     end

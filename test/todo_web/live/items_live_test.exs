@@ -72,6 +72,14 @@ defmodule TodoWeb.ItemsLiveTest do
       refute has_element?(view, "#item_title[value='Buy milk']")
     end
 
+    test "shows the note under its item", %{conn: conn} do
+      view = open(conn)
+      view |> form("#new-item", item: %{title: "Buy milk", note: "Two litres"}) |> render_submit()
+
+      assert has_element?(view, "#item-list li", "Two litres")
+      refute has_element?(view, "#item_note[value='Two litres']")
+    end
+
     test "a blank title shows an error on the field, and typing clears it", %{conn: conn} do
       view = open(conn)
       refute has_element?(view, "#item_title-errors")

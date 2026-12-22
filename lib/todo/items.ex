@@ -45,7 +45,7 @@ defmodule Todo.Items do
 
   @doc "A changeset for the new item form."
   @spec change_item(map()) :: Ecto.Changeset.t()
-  def change_item(attrs \\ %{}), do: Item.title_changeset(%Item{}, attrs)
+  def change_item(attrs \\ %{}), do: Item.changeset(%Item{}, attrs)
 
   @spec create_item(map()) :: {:ok, Item.t()} | {:error, Ecto.Changeset.t()}
   def create_item(attrs), do: attrs |> change_item() |> Repo.insert()

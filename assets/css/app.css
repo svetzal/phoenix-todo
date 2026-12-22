@@ -74,6 +74,13 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* The note starts under the title, not under its checkbox. */
+.todo-list .armature-hint {
+  margin-block-start: var(--armature-space-zero);
+  padding-inline-start: var(--armature-space-8);
+  overflow-wrap: anywhere;
+}
+
 .todo-list > li[data-done] .armature-label {
   color: var(--armature-muted);
   text-decoration: line-through;
