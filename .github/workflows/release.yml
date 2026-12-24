@@ -55,6 +55,7 @@ jobs:
           elixir-version: "1.20.5"
           otp-version: "29.2"
       - run: mix deps.get --only prod
+      - run: mix compile
       - run: mix assets.setup
       - run: mix assets.deploy
       - run: mix release
