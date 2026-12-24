@@ -1,0 +1,65 @@
+name: Release
+
+# Publishes a GitHub Release with the built application, which Roost offers as a version.
+# It holds no Roost credentials and deploys nothing: you choose the version in Roost.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MIX_ENV: test
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          elixir-version: "1.20.5"
+          otp-version: "29.2"
+      - run: mix deps.get
+      - run: mix format --check-formatted
+      - run: mix compile --warnings-as-errors
+      - run: mix test
+
+  release:
+    needs: test
+    # Roost runs this application on ARM.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      MIX_ENV: prod
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          elixir-version: "1.20.5"
+          otp-version: "29.2"
+      - run: mix deps.get --only prod
+      - run: mix assets.setup
+      - run: mix assets.deploy
+      - run: mix release
+      - uses: Mojility/roost-phoenix-release/pack@27046d720ce8c81c8e73a6f5fe86878fe92d6b59
+        id: pack
+      - uses: Mojility/roost-phoenix-release/publish@27046d720ce8c81c8e73a6f5fe86878fe92d6b59
+        with:
+          dir: ${{ steps.pack.outputs.dir }}
