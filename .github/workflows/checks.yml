@@ -1,4 +1,4 @@
-name: Roost release
+name: Checks
 
 on:
   push:
@@ -35,10 +35,3 @@ jobs:
       - run: mix format --check-formatted
       - run: mix compile --warnings-as-errors
       - run: mix test --cover
-
-  # Builds the release that Roost deploys. It holds no Roost credentials and
-  # deploys nothing: you approve each deployment in Roost.
-  release:
-    needs: test
-    if: github.ref == 'refs/heads/main'
-    uses: Mojility/roost-phoenix-release/.github/workflows/release.yml@5bb7a0f62cc114e2bf512e4e77fcce93b360bbba

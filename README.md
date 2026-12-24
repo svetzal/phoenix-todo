@@ -39,13 +39,15 @@ The first Dialyzer run is slow, because it analyses the dependencies.
 
 ## Host it on Roost
 
-Each push to `main` runs the tests, then builds a release that
-[Roost](https://roosthosting.ca) can deploy
-(`.github/workflows/roost-release.yml`). The build deploys nothing. You approve
-each deployment in Roost, which supplies the database and the settings.
+Push a version tag, such as `v0.2.0`, to publish a version. The workflow
+(`.github/workflows/release.yml`) runs the tests, builds the application and
+publishes a GitHub Release with the built application and its `roost.json`.
+[Roost](https://roosthosting.ca) then offers it under **Versions**. The workflow
+deploys nothing. You choose the version in Roost, which supplies the database and
+the settings.
 
 `mix phx.gen.release --docker` made the `Dockerfile`, `lib/todo/release.ex` and
-`rel/`. Roost uses only the Dockerfile's `builder` stage.
+`rel/`. Roost does not use the `Dockerfile`.
 
 ## Where things are
 
