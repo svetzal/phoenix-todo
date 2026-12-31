@@ -10,6 +10,7 @@ defmodule Todo.Items.Item do
 
   @type t :: %__MODULE__{
           id: integer() | nil,
+          submission_id: Ecto.UUID.t() | nil,
           title: String.t() | nil,
           note: String.t() | nil,
           done: boolean(),
@@ -18,6 +19,7 @@ defmodule Todo.Items.Item do
         }
 
   schema "items" do
+    field :submission_id, Ecto.UUID
     field :title, :string
     field :note, :string
     field :done, :boolean, default: false
@@ -32,7 +34,8 @@ defmodule Todo.Items.Item do
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
   def changeset(item, attrs) do
     item
-    |> cast(attrs, [:title, :note])
+    |> cast(attrs, [:title, :note, :submission_id])
+    |> validate_required(:submission_id)
     |> update_change(:title, &trim/1)
     |> update_change(:note, &trim/1)
     |> validate_required([:title], message: "Enter a title for the item.")

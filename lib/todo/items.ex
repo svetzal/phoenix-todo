@@ -45,10 +45,36 @@ defmodule Todo.Items do
 
   @doc "A changeset for the new item form."
   @spec change_item(map()) :: Ecto.Changeset.t()
-  def change_item(attrs \\ %{}), do: Item.changeset(%Item{}, attrs)
+  def change_item(attrs \\ %{}),
+    do: Item.changeset(%Item{submission_id: Ecto.UUID.generate()}, attrs)
 
   @spec create_item(map()) :: {:ok, Item.t()} | {:error, Ecto.Changeset.t()}
-  def create_item(attrs), do: attrs |> change_item() |> Repo.insert()
+  def create_item(attrs) do
+    changeset = change_item(attrs)
+
+    case Repo.insert(changeset, on_conflict: :nothing, conflict_target: :submission_id) do
+      {:ok, %Item{id: nil} = attempted} -> replay(attempted, changeset)
+      result -> result
+    end
+  end
+
+  defp replay(%Item{submission_id: key, title: title, note: note}, changeset) do
+    case Repo.get_by(Item, submission_id: key) do
+      %Item{title: ^title, note: ^note} = original ->
+        {:ok, original}
+
+      _ ->
+        conflict =
+          changeset
+          |> Ecto.Changeset.put_change(:submission_id, Ecto.UUID.generate())
+          |> Ecto.Changeset.add_error(
+            :title,
+            "This form was already submitted. Review and submit again."
+          )
+
+        {:error, %{conflict | action: :insert}}
+    end
+  end
 
   @doc """
   Marks an item done or not done. It sets the state rather than flipping it,

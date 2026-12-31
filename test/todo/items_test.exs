@@ -12,6 +12,18 @@ defmodule Todo.ItemsTest do
   defp titles(filter), do: Enum.map(Items.list_items(filter), & &1.title)
 
   describe "create_item/1" do
+    test "a retry returns the stored item without changing its completion state" do
+      attrs = %{
+        "title" => "Collect parcel",
+        "submission_id" => "20000000-0000-4000-8000-000000000001"
+      }
+
+      assert {:ok, item} = Items.create_item(attrs)
+      assert {:ok, completed} = Items.set_done(item.id, true)
+      assert {:ok, ^completed} = Items.create_item(attrs)
+      assert [^completed] = Items.list_items(:all)
+    end
+
     test "saves an item that is not done" do
       assert {:ok, %{title: "Buy milk", done: false}} =
                Items.create_item(%{"title" => "Buy milk"})

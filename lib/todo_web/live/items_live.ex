@@ -141,6 +141,7 @@ defmodule TodoWeb.ItemsLive do
       </.page_heading>
 
       <.form for={@form} id="new-item" phx-change="validate" phx-submit="add">
+        <input type="hidden" name={@form[:submission_id].name} value={@form[:submission_id].value} />
         <.stack>
           <.field field={@form[:title]} label="New item" autocomplete="off" />
           <.field field={@form[:note]} label="Note (optional)" autocomplete="off">

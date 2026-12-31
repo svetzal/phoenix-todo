@@ -57,7 +57,49 @@ defmodule TodoWeb.ItemsLiveTest do
     end
   end
 
+  defp submission_id(view) do
+    [key] =
+      view
+      |> render()
+      |> LazyHTML.from_document()
+      |> LazyHTML.query("#new-item input[type=hidden][name='item[submission_id]']")
+      |> LazyHTML.attribute("value")
+
+    key
+  end
+
   describe "adding" do
+    test "recovering a submitted form after a lost reply does not add the item again", %{
+      conn: conn
+    } do
+      view = open(conn)
+      key = submission_id(view)
+      attrs = %{"title" => "Buy milk", "submission_id" => key}
+      render_submit(view, "add", %{"item" => attrs})
+      assert [original] = Items.list_items(:all)
+
+      recovered = open(conn)
+      render_change(recovered, "validate", %{"item" => attrs})
+      assert submission_id(recovered) == key
+      add(recovered, "Buy milk")
+      assert [^original] = Items.list_items(:all)
+      refute submission_id(recovered) == key
+
+      add(recovered, "Buy milk")
+      assert [^original, %{title: "Buy milk"}] = Items.list_items(:all)
+    end
+
+    test "reusing a submitted form for different text needs confirmation", %{conn: conn} do
+      view = open(conn)
+      key = submission_id(view)
+      add(view, "First")
+      render_submit(view, "add", %{"item" => %{"title" => "Second", "submission_id" => key}})
+      assert has_element?(view, "#new-item", "Review and submit again.")
+      assert [%{title: "First"}] = Items.list_items(:all)
+      add(view, "Second")
+      assert [%{title: "First"}, %{title: "Second"}] = Items.list_items(:all)
+    end
+
     test "puts the item on the list, counts it and clears the field", %{conn: conn} do
       view = open(conn)
       assert has_element?(view, "#no-items", "No items yet")
