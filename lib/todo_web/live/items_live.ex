@@ -26,6 +26,12 @@ defmodule TodoWeb.ItemsLive do
       {:ok, _item} ->
         {:noreply, socket |> assign_form(Items.change_item()) |> show_new_item()}
 
+      # The page sent this form again, so it did not get the first answer. Over
+      # long polling it then misses every change in that answer, and would keep the
+      # old text beside a new submission_id. Draw the whole page again instead.
+      {:replayed, _item} ->
+        {:noreply, push_navigate(socket, to: filter_path(new_item_filter(socket)))}
+
       {:error, changeset} ->
         {:noreply, assign_form(socket, changeset)}
     end
@@ -71,11 +77,16 @@ defmodule TodoWeb.ItemsLive do
 
   defp assign_form(socket, changeset), do: assign(socket, :form, to_form(changeset))
 
-  # A new item is not done, so the Done filter would hide it.
-  defp show_new_item(%{assigns: %{filter: :done}} = socket),
-    do: push_patch(socket, to: filter_path(:all))
+  defp show_new_item(%{assigns: %{filter: filter}} = socket) do
+    case new_item_filter(socket) do
+      ^filter -> load_items(socket)
+      other -> push_patch(socket, to: filter_path(other))
+    end
+  end
 
-  defp show_new_item(socket), do: load_items(socket)
+  # A new item is not done, so the Done filter would hide it.
+  defp new_item_filter(%{assigns: %{filter: :done}}), do: :all
+  defp new_item_filter(%{assigns: %{filter: filter}}), do: filter
 
   defp item_gone(socket) do
     socket

@@ -82,11 +82,24 @@ defmodule TodoWeb.ItemsLiveTest do
       render_change(recovered, "validate", %{"item" => attrs})
       assert submission_id(recovered) == key
       add(recovered, "Buy milk")
+      assert_redirect(recovered, "/")
       assert [^original] = Items.list_items(:all)
-      refute submission_id(recovered) == key
 
-      add(recovered, "Buy milk")
+      fresh = open(conn)
+      refute submission_id(fresh) == key
+      refute has_element?(fresh, "#item_title[value='Buy milk']")
+      add(fresh, "Buy milk")
       assert [^original, %{title: "Buy milk"}] = Items.list_items(:all)
+    end
+
+    # Long polling: the answer is lost, and the browser sends the form again by itself.
+    test "a form sent twice from one page draws the whole page again", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/?filter=active")
+      attrs = %{"title" => "Buy milk", "submission_id" => submission_id(view)}
+      render_submit(view, "add", %{"item" => attrs})
+      render_submit(view, "add", %{"item" => attrs})
+      assert_redirect(view, "/?filter=active")
+      assert [%{title: "Buy milk"}] = Items.list_items(:all)
     end
 
     test "reusing a submitted form for different text needs confirmation", %{conn: conn} do

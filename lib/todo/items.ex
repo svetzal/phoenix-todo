@@ -48,7 +48,12 @@ defmodule Todo.Items do
   def change_item(attrs \\ %{}),
     do: Item.changeset(%Item{submission_id: Ecto.UUID.generate()}, attrs)
 
-  @spec create_item(map()) :: {:ok, Item.t()} | {:error, Ecto.Changeset.t()}
+  @doc """
+  Saves a new item. A form that is sent again gives `{:replayed, item}` with the
+  item from the first time, and saves nothing.
+  """
+  @spec create_item(map()) ::
+          {:ok, Item.t()} | {:replayed, Item.t()} | {:error, Ecto.Changeset.t()}
   def create_item(attrs) do
     changeset = change_item(attrs)
 
@@ -61,7 +66,7 @@ defmodule Todo.Items do
   defp replay(%Item{submission_id: key, title: title, note: note}, changeset) do
     case Repo.get_by(Item, submission_id: key) do
       %Item{title: ^title, note: ^note} = original ->
-        {:ok, original}
+        {:replayed, original}
 
       _ ->
         conflict =

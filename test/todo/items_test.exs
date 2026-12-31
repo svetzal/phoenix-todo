@@ -20,7 +20,7 @@ defmodule Todo.ItemsTest do
 
       assert {:ok, item} = Items.create_item(attrs)
       assert {:ok, completed} = Items.set_done(item.id, true)
-      assert {:ok, ^completed} = Items.create_item(attrs)
+      assert {:replayed, ^completed} = Items.create_item(attrs)
       assert [^completed] = Items.list_items(:all)
     end
 
